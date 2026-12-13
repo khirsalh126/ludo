@@ -47,7 +47,7 @@ header b{font-size:20px}.room{flex:1;display:flex;gap:6px;justify-content:center
 .tag.r{flex-direction:row-reverse;text-align:left}.tag.turn{border-color:var(--c);box-shadow:0 0 26px -2px var(--c),0 10px 34px #0007,inset 0 1px 0 #fff4}
 .tag.off{opacity:.45}.inf{display:grid;gap:1px;min-width:70px}.inf b{font-size:14px;white-space:nowrap}.inf small{font-size:11px;opacity:.75}
 .av{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-inline-end:5px;box-shadow:0 0 8px var(--c)}
-.dw{perspective:420px;width:50px;height:50px;cursor:default;flex:none}.tag.go .dw{cursor:pointer;animation:jump .7s infinite}
+.dw{perspective:420px;width:50px;height:50px;cursor:default;flex:none;margin:6px 12px}.tag.go .dw{cursor:pointer;animation:jump .7s infinite}
 @keyframes jump{50%{transform:translateY(-8px)}}
 .dc{width:100%;height:100%;transform:rotateX(-24deg) rotateY(-30deg);transform-style:preserve-3d}
 .cube{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.15,.85,.25,1)}
@@ -104,12 +104,18 @@ const seq=(fs,d,ty,gap,v)=>fs.forEach((f,i)=>tone(f,d,ty,i*gap,v));
 const SFX={roll:()=>seq([0,1,2,3,4,5,6,7].map(()=>250+Math.random()*350),.05,'square',.08,.05),move:()=>tone(500+Math.random()*80,.07,'triangle',0,.12),capture:()=>seq([500,400,300,200],.12,'sawtooth',.07,.1),home:()=>seq([523,659,784,1047],.15,'triangle',.08),win:()=>seq([523,659,784,1047,784,1047,1319],.2,'triangle',.12),chat:()=>tone(880,.08),join:()=>seq([600,800],.1,'sine',.09),leave:()=>seq([500,350],.12,'sine',.09),turn:()=>seq([660,880],.1,'sine',.1,.12)};
 function toast(t){const d=document.createElement('div');d.className='t';d.textContent=t;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3500)}
 // board
-const B=$('#board');
-function cellEl(x,y,bg,txt,cls=''){const d=document.createElement('div');d.className='c '+cls;d.style.cssText=`left:${x*100/15}%;top:${y*100/15}%;${bg?'--bg:'+bg:''}`;d.innerHTML=txt?`<span>${txt}</span>`:'';B.appendChild(d)}
-BO.forEach(([x,y],c)=>{const b=document.createElement('div');b.className='base';b.id='base'+c;b.style.cssText=`left:${x*100/15}%;top:${y*100/15}%;--c:${CL[c]};background:linear-gradient(145deg,${CL[c]},${DK[c]})`;b.innerHTML='<i></i>';B.appendChild(b);[[2,2],[4,2],[2,4],[4,4]].forEach(([a,e])=>{const s=document.createElement('div');s.className='spot';s.style.left=(x+a)*100/15+'%';s.style.top=(y+e)*100/15+'%';B.appendChild(s)})});
-TR.forEach(([x,y],i)=>{const c=ST.indexOf(i);cellEl(x,y,c>=0?CL[c]:'',c>=0?'➜':SAFE.includes(i)?'★':'',c>=0?'s':'')});
-HM.forEach((h,c)=>h.slice(0,5).forEach(([x,y])=>cellEl(x,y,CL[c])));
-B.insertAdjacentHTML('beforeend','<div id="ctr"></div>');
+const B=$('#board');B.innerHTML='<div id="bg" style="position:absolute;inset:0"></div>';const G=$('#bg');
+let R=0;
+const rotC=(x,y)=>{for(let k=0;k<R;k++)[x,y]=[14-y,x];return[x,y]},rotP=(x,y)=>{for(let k=0;k<R;k++)[x,y]=[15-y,x];return[x,y]};
+function cellEl(x,y,bg,txt,cls=''){[x,y]=rotC(x,y);const d=document.createElement('div');d.className='c '+cls;d.style.cssText=`left:${x*100/15}%;top:${y*100/15}%;${bg?'--bg:'+bg:''}`;d.innerHTML=txt?`<span>${txt}</span>`:'';G.appendChild(d)}
+function buildBoard(){G.innerHTML='';
+  BO.forEach(([x,y],c)=>{let bx=x,by=y;for(let k=0;k<R;k++)[bx,by]=[9-by,bx];
+    const b=document.createElement('div');b.className='base';b.id='base'+c;b.style.cssText=`left:${bx*100/15}%;top:${by*100/15}%;--c:${CL[c]};background:linear-gradient(145deg,${CL[c]},${DK[c]})`;b.innerHTML='<i></i>';G.appendChild(b);
+    [[2,2],[4,2],[2,4],[4,4]].forEach(([a,e])=>{const[px,py]=rotP(x+a,y+e),s=document.createElement('div');s.className='spot';s.style.left=px*100/15+'%';s.style.top=py*100/15+'%';G.appendChild(s)})});
+  TR.forEach(([x,y],i)=>{const c=ST.indexOf(i);cellEl(x,y,c>=0?CL[c]:'',c>=0?'➜':SAFE.includes(i)?'★':'',c>=0?'s':'')});
+  HM.forEach((h,c)=>h.slice(0,5).forEach(([x,y])=>cellEl(x,y,CL[c])));
+  G.insertAdjacentHTML('beforeend',`<div id="ctr" style="background:conic-gradient(from ${-45+R*90}deg,#2ee59d 0 25%,#ffc933 0 50%,#4d9bff 0 75%,#ff4d6d 0 100%)"></div>`)}
+buildBoard();
 // tags + 3D dice
 const T=[],ROT={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]},DA={},PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const POS=['left:0;top:0','right:0;top:0','right:0;bottom:0','left:0;bottom:0'];
@@ -117,10 +123,13 @@ for(let c=0;c<4;c++){const t=document.createElement('div');t.className='tag glas
   t.innerHTML=`<div class="dw"><div class="dc"><div class="cube">${[1,2,3,4,5,6].map(n=>`<div class="f f${n}">${Array.from({length:9},(_,i)=>`<i class="${PIPS[n].includes(i)?'on':''}"></i>`).join('')}</div>`).join('')}</div></div></div><div class="inf"></div>`;
   t.querySelector('.dw').onclick=()=>{if(S&&c===me.color&&S.started&&!S.over&&S.turn===c&&!S.rolled)send({t:'roll'})};
   $('.bw').appendChild(t);T.push(t);t.hidden=true}
+function placeTags(){T.forEach((t,c)=>{const s=(c+R)%4;t.style.cssText=POS[s]+';--c:'+CL[c];t.classList.toggle('r',s==1||s==2)})}
+function setView(c){const n=(3-c+4)%4;if(n===R)return;R=n;buildBoard();placeTags();if(S)layout()}
+placeTags();
 function setDice(c,n,spin){const a=DA[c]||(DA[c]=[0,0]),[rx,ry]=ROT[n],k=spin?720:0;a[0]=Math.round(a[0]/360)*360+k+rx;a[1]=Math.round(a[1]/360)*360+k+ry;T[c].querySelector('.cube').style.transform=`rotateX(${a[0]}deg) rotateY(${a[1]}deg)`}
 // pieces (hop step by step)
 const PE={},shown={},walking={};
-function ctr(c,i,p){let x,y;if(p<0){const[bx,by]=BO[c];x=bx+(i%2?4:2);y=by+(i>1?4:2)}else{[x,y]=p<=50?TR[(ST[c]+p)%52]:HM[c][p-51];x+=.5;y+=.5}return[x,y]}
+function ctr(c,i,p){let x,y;if(p<0){const[bx,by]=BO[c];x=bx+(i%2?4:2);y=by+(i>1?4:2)}else{[x,y]=p<=50?TR[(ST[c]+p)%52]:HM[c][p-51];x+=.5;y+=.5}return rotP(x,y)}
 const canPick=()=>S.started&&!S.over&&S.turn===me.color&&S.rolled&&S.movable.length&&!Object.values(walking).some(Boolean);
 function ensure(c,i){const k=c+'-'+i;if(!PE[k]){const e=PE[k]=document.createElement('div');e.className='pc';e.style.cssText=`--c:${CL[c]};--d:${DK[c]}`;e.innerHTML='<div class="in"><b class="sh"></b><b class="bd"></b><b class="hd"></b></div>';e.onclick=()=>{if(c!==me.color||!canPick())return;const m=S.movable.find(x=>S.pieces[c][x]===S.pieces[c][i]);if(m!==undefined)send({t:'move',i:m})};B.appendChild(e)}return k}
 function layout(){
@@ -172,7 +181,7 @@ function connect(){
   ws.onopen=()=>send({t:'join',room,cid,name:localStorage.name,mode});
   ws.onclose=()=>{Object.keys(pcs).forEach(closePc);toast('⚠️ انقطع الاتصال… جاري إعادة المحاولة');setTimeout(connect,2000)};
   ws.onmessage=e=>{const m=JSON.parse(e.data);
-    if(m.t==='me'){me=m;ICE=m.ice||ICE;mode='rejoin';send({t:'voice',on:true})}
+    if(m.t==='me'){me=m;ICE=m.ice||ICE;mode='rejoin';setView(me.color);send({t:'voice',on:true})}
     else if(m.t==='err'){ws.onclose=null;ws.close();$('#game').hidden=true;$('#lobby').hidden=false;$('#le').textContent='🚫 '+m.msg;history.replaceState(null,'','/');mode='create'}
     else if(m.t==='state'){S=m;render()}
     else if(m.t==='say')bubble(m.color,'tx',PH[m.i]||'');
