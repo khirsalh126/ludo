@@ -85,3 +85,20 @@ window.setDice=function(c,n,spin){
   t.style.zIndex=50;dw.style.pointerEvents='none';
   setTimeout(()=>{t.style.zIndex='';dw.style.pointerEvents=''},D+80);
 };
+
+/* beveled dice cores + ground shadow on the board */
+(()=>{
+T.forEach(t=>{const cube=t.querySelector('.cube');if(cube&&!cube.querySelector('.k'))for(let n=1;n<=6;n++){const k=document.createElement('div');k.className='k k'+n;cube.insertBefore(k,cube.firstChild)}});
+const prev=window.setDice;
+window.setDice=function(c,n,spin){
+  prev(c,n,spin);
+  if(!spin)return;
+  const t=T[c],dw=t.querySelector('.dw');if(!dw.animate)return;
+  const bR=$('#board').getBoundingClientRect(),w=dw.getBoundingClientRect();
+  const cx=w.left+w.width/2,cy=w.top+w.height/2,bx=bR.left+bR.width/2,by=bR.top+bR.height/2;
+  const x=bx+(cx<bx?-1:1)*bR.width*.25,y=by+(cy<by?-1:1)*bR.height*.25+34;
+  const s=document.createElement('div');s.className='dsh';s.style.left=x+'px';s.style.top=y+'px';document.body.appendChild(s);
+  s.animate([{opacity:0,transform:'scale(.4)'},{opacity:.2,offset:.2},{opacity:.7,transform:'scale(1)',offset:.4},{opacity:.35,offset:.5},{opacity:.7,offset:.6},{opacity:.7,offset:.88},{opacity:0,transform:'scale(.5)'}],{duration:1900});
+  setTimeout(()=>s.remove(),1950);
+};
+})();
