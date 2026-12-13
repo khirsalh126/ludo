@@ -1,4 +1,5 @@
 npm install
-npm start
-ثم افتح http://localhost:3000
-للنشر (مع المايك لازم https): Render / Railway / Fly.io  — أمر التشغيل: npm start
+npm start   ->  http://localhost:3000
+المايك يحتاج https (انشر على Render/Railway).
+لو الصوت ما اشتغل بين شبكات مختلفة حط سيرفر TURN كمتغيرات بيئة:
+TURN_URL=turn:host:80,turn:host:443  TURN_USER=...  TURN_PASS=...

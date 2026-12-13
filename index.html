@@ -16,7 +16,7 @@ body::before{background:#6d4dff;top:-30vmax;right:-20vmax}body::after{background
 .glass{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.04));backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:1px solid var(--bd);box-shadow:0 10px 34px #0007,inset 0 1px 0 rgba(255,255,255,.25)}
 .wrap{max-width:640px;margin:auto;padding:10px 12px}
 .hero{max-width:400px;margin:12vh auto 0;padding:30px 22px;border-radius:28px;text-align:center;display:grid;gap:14px}
-.hero h1{font-size:46px;text-shadow:0 4px 24px #7c5cff}.hero p{opacity:.8}
+.hero h1{font-size:46px;text-shadow:0 4px 24px #7c5cff}.hero p{opacity:.8}.hero>div{display:grid;gap:10px}.seg{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important;padding:4px;border-radius:16px;background:rgba(0,0,0,.3)}.seg button{border:0;background:none;color:#fff;padding:11px;border-radius:12px;font-weight:800;font-family:inherit;font-size:15px;cursor:pointer;opacity:.65}.seg button.on{background:linear-gradient(135deg,#8b5cf6,#22d3ee);opacity:1}#le{color:#ff8fa3;font-weight:700}#rid1,#rid2{text-transform:uppercase;text-align:center;letter-spacing:3px}
 input{background:rgba(0,0,0,.3);border:1px solid var(--bd);color:#fff;border-radius:16px;padding:14px;font-size:16px;outline:none;width:100%;font-family:inherit;user-select:text}
 .btn{background:linear-gradient(135deg,#8b5cf6,#22d3ee);color:#fff;border:0;border-radius:16px;padding:14px 18px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 8px 22px #7c5cff55,inset 0 1px 0 #fff5}
 .btn:disabled{opacity:.45}.btn:active{transform:scale(.97)}
@@ -74,7 +74,12 @@ header b{font-size:20px}.room{flex:1;display:flex;gap:6px;justify-content:center
 #over .card{padding:26px;border-radius:26px;text-align:center;display:grid;gap:10px;min-width:280px;font-size:19px}
 @media(max-width:420px){.dw{width:42px;height:42px}.f1{transform:translateZ(21px)}.f6{transform:rotateY(180deg) translateZ(21px)}.f2{transform:rotateY(90deg) translateZ(21px)}.f5{transform:rotateY(-90deg) translateZ(21px)}.f3{transform:rotateX(90deg) translateZ(21px)}.f4{transform:rotateX(-90deg) translateZ(21px)}.f{padding:6px}.tag{padding:6px 9px;gap:7px}.inf{min-width:54px}.bw{padding:76px 0}}
 </style></head><body>
-<div id="lobby" class="wrap"><div class="glass hero"><h1>🎲 لودو</h1><p id="lp"></p><input id="nm" maxlength="14" placeholder="اكتب اسمك"><button id="go" class="btn"></button></div></div>
+<div id="lobby" class="wrap"><div class="glass hero"><h1>🎲 لودو</h1><p id="lp">العب لودو أونلاين مع أصحابك</p>
+<input id="nm" maxlength="14" placeholder="اسمك">
+<div class="seg"><button id="tc" class="on">✨ إنشاء غرفة</button><button id="tj">🚪 انضمام</button></div>
+<div id="panC"><input id="rid1" maxlength="8" dir="ltr" placeholder="رقم الغرفة (اختياري) — فاضي = تلقائي"><button id="bc" class="btn">✨ إنشاء الغرفة</button></div>
+<div id="panJ" hidden><input id="rid2" maxlength="8" dir="ltr" placeholder="اكتب رقم الغرفة"><button id="bj" class="btn">🚀 انضمام</button></div>
+<div id="le"></div></div></div>
 <div id="game" class="wrap" hidden>
 <header><b>🎲</b><div class="room"><span id="rc" class="glass"></span><button id="cp" class="ib">🔗 نسخ</button></div><button id="ins" class="ib">📲 تثبيت</button></header>
 <div class="bw"><div id="board"></div></div>
@@ -89,7 +94,7 @@ const CL=['#ff4d6d','#2ee59d','#ffc933','#4d9bff'],DK=['#a3122f','#0b8a5c','#b88
 const TR=[[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6],[14,7],[14,8],[13,8],[12,8],[11,8],[10,8],[9,8],[8,9],[8,10],[8,11],[8,12],[8,13],[8,14],[7,14],[6,14],[6,13],[6,12],[6,11],[6,10],[6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],[0,7],[0,6]];
 const HM=[[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]],[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]]];
 const BO=[[0,0],[9,0],[9,9],[0,9]],SAFE=[8,21,34,47],EMO=['😂','😡','👏','😭','🔥','😎','🙏','🤬','😍','🤯','👀','💀'],PH=['يلا بسرعة ⏰','حظ حلو 🍀','ولا يهمك 😏','GG 🤝','متاكلش قطعتي 🙏','ههههه 😂','برافو عليك 👏','ده انت جامد 🔥'];
-let ws,me={},S=null,room,prevTurn=-1,lastDice={};
+let ws,me={},S=null,room,prevTurn=-1,lastDice={},mode='create',ICE=[{urls:'stun:stun.l.google.com:19302'}];
 const cid=localStorage.cid||(localStorage.cid=Math.random().toString(36).slice(2)+Date.now().toString(36));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // sound
@@ -164,11 +169,11 @@ const send=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
 setInterval(()=>send({t:'ping'}),25000);
 function connect(){
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
-  ws.onopen=()=>send({t:'join',room,cid,name:localStorage.name});
+  ws.onopen=()=>send({t:'join',room,cid,name:localStorage.name,mode});
   ws.onclose=()=>{Object.keys(pcs).forEach(closePc);toast('⚠️ انقطع الاتصال… جاري إعادة المحاولة');setTimeout(connect,2000)};
   ws.onmessage=e=>{const m=JSON.parse(e.data);
-    if(m.t==='me'){me=m;send({t:'voice',on:true})}
-    else if(m.t==='err'){ws.onclose=null;ws.close();$('#game').hidden=true;$('#lobby').hidden=false;$('#nm').hidden=true;$('#lp').textContent='🚫 '+m.msg+' — ما تقدر تشارك الآن';$('#go').textContent='🎲 غرفة جديدة';$('#go').onclick=()=>location.href='/'}
+    if(m.t==='me'){me=m;ICE=m.ice||ICE;mode='rejoin';send({t:'voice',on:true})}
+    else if(m.t==='err'){ws.onclose=null;ws.close();$('#game').hidden=true;$('#lobby').hidden=false;$('#le').textContent='🚫 '+m.msg;history.replaceState(null,'','/');mode='create'}
     else if(m.t==='state'){S=m;render()}
     else if(m.t==='say')bubble(m.color,'tx',PH[m.i]||'');
     else if(m.t==='emote')bubble(m.color,'em',m.e);
@@ -189,8 +194,8 @@ function onEv(m){
 // voice: everyone listens automatically, mic button unmutes you
 let mic=null,micOn=false,spk=true;const pcs={};
 $('#bmic').onclick=async e=>{e.stopPropagation();
-  if(!mic){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast('المايك يحتاج رابط https (أو localhost)');
-    try{mic=(await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})).getAudioTracks()[0]}catch{return toast('اسمح للمتصفح باستخدام المايك')}
+  if(!mic){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast('🎙️ المايك ما يشتغلش إلا لو الموقع https، وافتحه من كروم/سفاري مش من داخل واتساب');
+    try{mic=(await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})).getAudioTracks()[0]}catch(err){return toast(err.name==='NotAllowedError'?'اسمح للمتصفح باستخدام المايك من إعدادات الموقع':'ما لقيت مايك شغال ('+err.name+')')}
     Object.values(pcs).forEach(x=>x.tr.sender.replaceTrack(mic));micOn=true}
   else{micOn=!micOn;mic.enabled=micOn}
   $('#bmic').classList.toggle('off',!micOn);$('#bmic').classList.toggle('on',micOn);toast(micOn?'🎙️ المايك شغال':'🔇 المايك مكتوم')};
@@ -198,24 +203,34 @@ $('#bspk').onclick=e=>{e.stopPropagation();spk=!spk;Object.values(pcs).forEach(x
 function closePc(id){const x=pcs[id];if(x){x.pc.close();x.au.srcObject=null;x.au.remove();delete pcs[id]}}
 function syncVoice(){S.players.forEach(p=>{if(p.pid!==me.pid&&p.voice&&p.online&&!pcs[p.pid])mkPc(p.pid,me.pid<p.pid)});Object.keys(pcs).forEach(id=>{if(!S.players.some(p=>p.pid===id&&p.voice&&p.online))closePc(id)})}
 async function mkPc(id,init){
-  const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}),au=new Audio();au.autoplay=true;au.playsInline=true;au.muted=!spk;document.body.appendChild(au);
+  const pc=new RTCPeerConnection({iceServers:ICE}),au=new Audio();au.autoplay=true;au.playsInline=true;au.muted=!spk;document.body.appendChild(au);
   const tr=pc.addTransceiver('audio',{direction:'sendrecv'}),x=pcs[id]={pc,au,tr,q:[]};
   if(mic)tr.sender.replaceTrack(mic);
   pc.onicecandidate=e=>e.candidate&&send({t:'rtc',to:id,data:{c:e.candidate}});
   pc.ontrack=e=>{au.srcObject=e.streams[0]||new MediaStream([e.track]);au.play().catch(()=>{})};
+  pc.onconnectionstatechange=()=>{const s=pc.connectionState,n=(S.players.find(p=>p.pid===id)||{}).name||'';if(s==='connected')toast('🎧 الصوت متصل مع '+n);if(s==='failed')toast('⚠️ فشل الصوت مع '+n+' — الشبكة تحتاج سيرفر TURN')};
   if(init){await pc.setLocalDescription(await pc.createOffer());send({t:'rtc',to:id,data:{d:pc.localDescription}})}
 }
 async function onRtc(from,data){
-  if(!pcs[from])await mkPc(from,false);const x=pcs[from],pc=x.pc;
+  if(data.d&&data.d.type==='offer'&&pcs[from]&&pcs[from].pc.remoteDescription)closePc(from);if(!pcs[from])await mkPc(from,false);const x=pcs[from],pc=x.pc;
   try{if(data.d){await pc.setRemoteDescription(data.d);for(const c of x.q.splice(0))await pc.addIceCandidate(c);if(data.d.type==='offer'){await pc.setLocalDescription(await pc.createAnswer());send({t:'rtc',to:from,data:{d:pc.localDescription}})}}
   else if(data.c){pc.remoteDescription?await pc.addIceCandidate(data.c):x.q.push(data.c)}}catch{}
 }
 // start
-const rm=location.pathname.match(/^\/r\/([A-Za-z0-9]+)/);$('#nm').value=localStorage.name||'';
-$('#lp').textContent=rm?`تمت دعوتك للغرفة ${rm[1].toUpperCase()}`:'اصنع غرفة وابعت الرابط لأصحابك وابدأوا اللعب';
-$('#go').textContent=rm?'🚀 ادخل الغرفة':'✨ إنشاء غرفة جديدة';
-$('#go').onclick=()=>{const n=$('#nm').value.trim();if(!n)return $('#nm').focus();localStorage.name=n;
-  room=rm?rm[1].toUpperCase():Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
-  if(!rm)history.pushState(null,'','/r/'+room);$('#lobby').hidden=true;$('#game').hidden=false;$('#rc').textContent=room;connect()};
-$('#nm').onkeydown=e=>e.key==='Enter'&&$('#go').click();
+const rm=location.pathname.match(/^\/r\/([A-Za-z0-9]+)/);
+$('#nm').value=localStorage.name||'';
+const cl=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8),rnd=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
+function tab(j){$('#tc').classList.toggle('on',!j);$('#tj').classList.toggle('on',j);$('#panC').hidden=!!j;$('#panJ').hidden=!j;$('#le').textContent=''}
+$('#tc').onclick=()=>tab(0);$('#tj').onclick=()=>tab(1);
+function enter(id,md){const n=$('#nm').value.trim();
+  if(!n){$('#le').textContent='اكتب اسمك الأول';return $('#nm').focus()}
+  if(id.length<3){$('#le').textContent='رقم الغرفة ٣ حروف/أرقام إنجليزي على الأقل';return}
+  localStorage.name=n;room=id;mode=md;$('#le').textContent='';history.pushState(null,'','/r/'+id);
+  $('#lobby').hidden=true;$('#game').hidden=false;$('#rc').textContent=id;connect();
+  if(!isSecureContext)setTimeout(()=>toast('⚠️ الرابط مش https — المايك مش هيشتغل'),1500)}
+$('#bc').onclick=()=>enter(cl($('#rid1').value)||rnd(),'create');
+$('#bj').onclick=()=>enter(cl($('#rid2').value),'join');
+$('#nm').onkeydown=e=>e.key==='Enter'&&($('#panJ').hidden?$('#bc'):$('#bj')).click();
+$('#rid1').onkeydown=e=>e.key==='Enter'&&$('#bc').click();$('#rid2').onkeydown=e=>e.key==='Enter'&&$('#bj').click();
+if(rm){tab(1);$('#rid2').value=rm[1].toUpperCase();$('#lp').textContent='تمت دعوتك للغرفة '+rm[1].toUpperCase()}
 </script></body></html>

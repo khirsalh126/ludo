@@ -3,6 +3,9 @@ const PORT=process.env.PORT||3000;
 const FILES={'/manifest.json':['manifest.json','application/manifest+json'],'/sw.js':['sw.js','text/javascript'],'/icon-192.png':['icon-192.png','image/png'],'/icon-512.png':['icon-512.png','image/png']};
 const server=http.createServer((q,s)=>{const f=FILES[q.url.split('?')[0]]||['index.html','text/html;charset=utf-8'];fs.readFile(path.join(__dirname,f[0]),(e,d)=>{s.writeHead(e?404:200,{'Content-Type':f[1],'Cache-Control':'no-cache'});s.end(d)})});
 const wss=new WebSocketServer({server});
+const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
+if(process.env.TURN_URL)ICE.push({urls:process.env.TURN_URL.split(','),username:process.env.TURN_USER,credential:process.env.TURN_PASS});
+else ICE.push({urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'});
 const START=[0,13,26,39],SAFE=new Set([0,13,26,39,8,21,34,47]),ORDER=[0,2,1,3],rooms=new Map();
 const uid=()=>Math.random().toString(36).slice(2,10);
 const fresh=()=>[0,1,2,3].map(()=>[-1,-1,-1,-1]);
@@ -43,6 +46,9 @@ wss.on('connection',ws=>{
     if(m.t==='ping')return;
     if(m.t==='join'){
       const id=String(m.room||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(id.length<3)return;
+      const c0=String(m.cid||'').slice(0,40),R=rooms.get(id);
+      if(m.mode==='join'&&!R)return send(ws,{t:'err',msg:'الغرفة دي مش موجودة، تأكد من الرقم'});
+      if(m.mode==='create'&&R&&R.players.length&&!R.players.some(x=>x.cid===c0))return send(ws,{t:'err',msg:'رقم الغرفة ده مستخدم، اختار رقم تاني'});
       const r=getRoom(id),name=String(m.name||'لاعب').slice(0,14),cid=String(m.cid||'').slice(0,40);
       let p=r.players.find(x=>x.cid===cid),re=!!p;
       if(p){if(p.ws&&p.ws!==ws)try{p.ws.close()}catch{}p.ws=ws;p.online=true;p.name=name}
@@ -52,7 +58,7 @@ wss.on('connection',ws=>{
         const used=r.players.map(x=>x.color);
         p={cid,pid:uid(),name,color:ORDER.find(c=>!used.includes(c)),ws,online:true};r.players.push(p);
       }
-      ws.p=p;ws.r=r;send(ws,{t:'me',pid:p.pid,color:p.color});
+      ws.p=p;ws.r=r;send(ws,{t:'me',pid:p.pid,color:p.color,ice:ICE});
       ev(r,'join',{name:p.name,color:p.color,re});
       const t=r.players.find(x=>x.color===r.turn);
       if(r.started&&!r.over&&t&&!t.online&&!r.busy)nextTurn(r);else push(r);
