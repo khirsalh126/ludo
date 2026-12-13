@@ -50,3 +50,11 @@ if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){
   const hero=document.querySelector('.hero');if(hero)hero.appendChild(b);
 }
 })();
+
+/* desktop typing fix: key handlers must not return false (it blocked every keystroke) */
+(()=>{
+const onEnter=(sel,fn)=>{$(sel).onkeydown=e=>{if(e.key==='Enter')fn()}};
+onEnter('#nm',()=>($('#panJ').hidden?$('#bc'):$('#bj')).click());
+onEnter('#rid1',()=>$('#bc').click());
+onEnter('#rid2',()=>$('#bj').click());
+})();
