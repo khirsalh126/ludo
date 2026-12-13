@@ -63,6 +63,7 @@ wss.on('connection',ws=>{
       const id=String(m.room||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(id.length<3)return;
       const c0=String(m.cid||'').slice(0,40),R=rooms.get(id);
       if(m.mode==='join'&&!R)return send(ws,{t:'err',msg:'الغرفة دي مش موجودة، تأكد من الرقم'});
+      if(m.mode==='rejoin'&&!R)return send(ws,{t:'err',msg:'الغرفة دي اتحذفت أو انتهت'});
       if(m.mode==='create'&&R&&R.players.length&&!R.players.some(x=>x.cid===c0))return send(ws,{t:'err',msg:'رقم الغرفة ده مستخدم، اختار رقم تاني'});
       const r=getRoom(id),name=String(m.name||'لاعب').slice(0,14),cid=String(m.cid||'').slice(0,40);
       let p=r.players.find(x=>x.cid===cid),re=!!p;
@@ -104,12 +105,17 @@ wss.on('connection',ws=>{
     const p=ws.p,r=ws.r;if(!p||p.ws!==ws)return;
     p.online=false;p.voice=false;
     ev(r,'leave',{name:p.name,color:p.color,bye:!!p.bye});push(r);
-    if(!r.started)setTimeout(()=>{if(!p.online&&r.players.includes(p)){r.players=r.players.filter(x=>x!==p);push(r)}},p.bye?0:8000);
-    else{
+    const drop=()=>{if(rooms.get(r.id)===r)rooms.delete(r.id)};
+    const end=()=>{const on=r.players.filter(x=>x.online);
+      if(r.started&&!r.over&&on.length===1){const w=on[0];r.alone=w.pid;r.winners=[...r.winners.filter(c=>c!==w.color),w.color];r.over=true;ev(r,'alone');push(r);drop()}
+      else if(!on.length&&p.bye)drop()};
+    if(!r.started){
+      setTimeout(()=>{if(!p.online&&r.players.includes(p)){r.players=r.players.filter(x=>x!==p);push(r)}if(!r.players.some(x=>x.online))drop()},p.bye?0:8000);
+    }else{
       setTimeout(()=>{if(!p.online&&r.started&&!r.over&&r.turn===p.color&&!r.busy)nextTurn(r)},p.bye?0:6000);
-      setTimeout(()=>{const on=r.players.filter(x=>x.online);if(r.started&&!r.over&&on.length===1){const w=on[0];r.alone=w.pid;r.winners=[...r.winners.filter(c=>c!==w.color),w.color];r.over=true;ev(r,'alone');push(r)}},p.bye?1500:15000);
+      setTimeout(end,p.bye?0:15000);
     }
-    if(!r.players.some(x=>x.online))setTimeout(()=>{if(!r.players.some(x=>x.online))rooms.delete(r.id)},600000);
+    if(!r.players.some(x=>x.online)&&!p.bye)setTimeout(()=>{if(!r.players.some(x=>x.online))drop()},600000);
   });
 });
 server.listen(PORT,()=>console.log('Ludo running on http://localhost:'+PORT));

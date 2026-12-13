@@ -21,3 +21,19 @@ window.onRtc=async function(from,data){
     }
   }catch(e){console.warn('rtc',e)}
 };
+
+/* exit without confirm + winner card when everyone else left */
+(()=>{
+const exit=()=>{localStorage.removeItem('ludo_s');send({t:'leave'});if(ws)ws.onclose=null;Object.keys(pcs).forEach(closePc);if(typeof mic!=='undefined'&&mic)mic.stop();setTimeout(()=>location.href='/',250)};
+$('#ex').onclick=exit;
+const _render=window.render;
+window.render=function(){
+  _render();
+  if(S&&S.over&&S.alone===me.pid){
+    const c=$('#over .card');if(!c)return;
+    const rs=c.querySelector('#rs');if(rs)rs.remove();
+    c.querySelectorAll('small').forEach(s=>{if(s.textContent.includes('بانتظار'))s.remove()});
+    if(!c.querySelector('#lv')){const b=document.createElement('button');b.className='btn';b.id='lv';b.textContent='🚪 خروج';b.onclick=exit;c.appendChild(b)}
+  }
+};
+})();
