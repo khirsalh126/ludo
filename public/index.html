@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>لودو أونلاين 🎲 العب مع أصحابك</title>
+<meta name="description" content="لعبة لودو أونلاين مجانية: أنشئ غرفة، أرسل الرابط لأصحابك، والعبوا مع دردشة صوتية وتعبيرات سريعة.">
+<meta property="og:title" content="لودو أونلاين 🎲"><meta property="og:description" content="أنشئ غرفة وأرسل الرابط لأصحابك والعبوا الآن.">
+<meta property="og:type" content="website"><meta property="og:image" content="/icons/icon-512.png">
+<meta name="theme-color" content="#0a0e1f"><meta name="color-scheme" content="dark">
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="لودو"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="/css/style.css">
+</head><body>
+<div id="lobby" class="wrap"><div class="glass hero"><h1>🎲 لودو</h1><button id="rj" class="btn" hidden></button><p id="lp">العب لودو أونلاين مع أصحابك</p>
+<input id="nm" maxlength="14" placeholder="اسمك">
+<div class="seg"><button id="tc" class="on">✨ إنشاء غرفة</button><button id="tj">🚪 انضمام</button></div>
+<div id="panC"><input id="rid1" maxlength="8" dir="ltr" placeholder="رقم الغرفة (اختياري) — فاضي = تلقائي"><button id="bc" class="btn">✨ إنشاء الغرفة</button></div>
+<div id="panJ" hidden><input id="rid2" maxlength="8" dir="ltr" placeholder="اكتب رقم الغرفة"><button id="bj" class="btn">🚀 انضمام</button></div>
+<div id="le"></div></div></div>
+<div id="game" class="wrap" hidden>
+<header class="glass"><b class="brand">🎲 لودو</b><div class="room"><span id="rc"></span><button id="cp" class="ib">🔗 نسخ</button></div><button id="ins" class="ib">📲</button><button id="ex" class="ib">🚪 خروج</button></header>
+<div class="stage"><div class="bw"><div id="board"></div></div></div>
+<div class="glass bar"><div id="msg"></div><button id="act" class="btn" hidden></button>
+<div class="bt"><button id="bmic" class="ib rb off"><span>🎙️</span><small>المايك</small></button><button id="bspk" class="ib rb on"><span>🔊</span><small>السماعة</small></button><button id="bem" class="ib rb"><span>😀</span><small>إيموجي</small></button><button id="bph" class="ib rb"><span>💬</span><small>رسائل</small></button></div></div>
+</div>
+<div id="sheet" hidden><div class="shbg"></div><div class="shbox"><div class="shh" id="sht"></div><div id="pe" class="grid" hidden></div><div id="pp" class="grid" hidden></div></div></div>
+<div id="toasts"></div><div id="over" hidden></div>
+<script src="/js/app.js"></script>
+</body></html>

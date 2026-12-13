@@ -1,7 +1,23 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws');
 const PORT=process.env.PORT||3000;
-const FILES={'/manifest.json':['manifest.json','application/manifest+json'],'/sw.js':['sw.js','text/javascript'],'/icon-192.png':['icon-192.png','image/png'],'/icon-512.png':['icon-512.png','image/png']};
-const server=http.createServer((q,s)=>{const f=FILES[q.url.split('?')[0]]||['index.html','text/html;charset=utf-8'];fs.readFile(path.join(__dirname,f[0]),(e,d)=>{s.writeHead(e?404:200,{'Content-Type':f[1],'Cache-Control':'no-cache'});s.end(d)})});
+const PUB=path.join(__dirname,'public'),zlib=require('zlib');
+const MIME={'.html':'text/html;charset=utf-8','.css':'text/css;charset=utf-8','.js':'text/javascript;charset=utf-8','.json':'application/json','manifest.json':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
+const server=http.createServer((q,s)=>{
+  const u=decodeURIComponent(q.url.split('?')[0]);
+  const H={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Permissions-Policy':'microphone=(self)'};
+  if(u==='/healthz'){s.writeHead(200,{'Content-Type':'text/plain'});return s.end('ok')}
+  let f=path.normalize(path.join(PUB,u));
+  if(!f.startsWith(PUB))f=null;
+  let spa=false;
+  const serve=file=>fs.readFile(file,(e,d)=>{
+    if(e){s.writeHead(404,{...H,'Content-Type':'text/plain;charset=utf-8'});return s.end('404')}
+    const ext=path.extname(file),h={...H,'Content-Type':file.endsWith('manifest.json')?MIME['manifest.json']:MIME[ext]||'application/octet-stream','Cache-Control':ext==='.png'?'public,max-age=86400':'no-cache',Vary:'Accept-Encoding'};
+    if(/\bgzip\b/.test(q.headers['accept-encoding']||'')&&/\.(html|css|js|json)$/.test(file)){h['Content-Encoding']='gzip';d=zlib.gzipSync(d)}
+    s.writeHead(200,h);s.end(d)});
+  if(f&&path.extname(f)&&fs.existsSync(f))return serve(f);
+  if(path.extname(u))return serve(path.join(PUB,'__none__'));
+  serve(path.join(PUB,'index.html'));
+});
 const wss=new WebSocketServer({server});
 const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
 if(process.env.TURN_URL)ICE.push({urls:process.env.TURN_URL.split(','),username:process.env.TURN_USER,credential:process.env.TURN_PASS});
