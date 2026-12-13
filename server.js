@@ -21,7 +21,6 @@ const server=http.createServer((q,s)=>{
 const wss=new WebSocketServer({server});
 const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
 if(process.env.TURN_URL)ICE.push({urls:process.env.TURN_URL.split(','),username:process.env.TURN_USER,credential:process.env.TURN_PASS});
-else ICE.push({urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'});
 const START=[0,13,26,39],SAFE=new Set([0,13,26,39,8,21,34,47]),ORDER=[0,2,1,3],rooms=new Map();
 const uid=()=>Math.random().toString(36).slice(2,10);
 const fresh=()=>[0,1,2,3].map(()=>[-1,-1,-1,-1]);
