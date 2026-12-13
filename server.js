@@ -1,6 +1,7 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws');
 const PORT=process.env.PORT||3000;
-const server=http.createServer((q,s)=>fs.readFile(path.join(__dirname,'index.html'),(e,d)=>{s.writeHead(e?500:200,{'Content-Type':'text/html;charset=utf-8'});s.end(d)}));
+const FILES={'/manifest.json':['manifest.json','application/manifest+json'],'/sw.js':['sw.js','text/javascript'],'/icon-192.png':['icon-192.png','image/png'],'/icon-512.png':['icon-512.png','image/png']};
+const server=http.createServer((q,s)=>{const f=FILES[q.url.split('?')[0]]||['index.html','text/html;charset=utf-8'];fs.readFile(path.join(__dirname,f[0]),(e,d)=>{s.writeHead(e?404:200,{'Content-Type':f[1],'Cache-Control':'no-cache'});s.end(d)})});
 const wss=new WebSocketServer({server});
 const START=[0,13,26,39],SAFE=new Set([0,13,26,39,8,21,34,47]),ORDER=[0,2,1,3],rooms=new Map();
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -9,10 +10,11 @@ function getRoom(id){if(!rooms.has(id))rooms.set(id,{id,players:[],started:false
 const send=(ws,o)=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
 const bcast=(r,o)=>r.players.forEach(p=>send(p.ws,o));
 const ev=(r,k,d={})=>bcast(r,{t:'ev',k,...d});
-const push=r=>bcast(r,{t:'state',id:r.id,started:r.started,over:r.over,turn:r.turn,dice:r.dice,rolled:r.rolled,movable:r.movable,pieces:r.pieces,winners:r.winners,players:r.players.map(p=>({pid:p.pid,name:p.name,color:p.color,online:p.online,voice:!!p.voice}))});
+const push=r=>bcast(r,{t:'state',id:r.id,started:r.started,over:r.over,turn:r.turn,dice:r.dice,rolled:r.rolled,movable:r.movable,pieces:r.pieces,winners:r.winners,alone:r.alone||null,players:r.players.map(p=>({pid:p.pid,name:p.name,color:p.color,online:p.online,voice:!!p.voice}))});
 const movable=(r,c,d)=>{const s=new Map();r.pieces[c].forEach((q,i)=>{if((q<0&&d===6)||(q>=0&&q<56&&q+d<=56))if(!s.has(q))s.set(q,i)});return[...s.values()]};
 function nextTurn(r,keep){
   r.rolled=false;r.dice=0;r.movable=[];
+  {const tp=r.players.find(p=>p.color===r.turn);if(keep&&(!tp||!tp.online))keep=false}
   if(!keep){
     const act=r.players.filter(p=>!r.winners.includes(p.color));
     if(act.length<=1){if(act[0])r.winners.push(act[0].color);r.over=true;return push(r)}
@@ -22,13 +24,17 @@ function nextTurn(r,keep){
   }
   push(r);
 }
+const STEP=230;
 function doMove(r,col,i){
-  const pcs=r.pieces[col],d=r.dice;let bonus=d===6,cap=false;
-  const np=pcs[i]<0?0:pcs[i]+d;pcs[i]=np;
-  if(np<=50){const a=(START[col]+np)%52;if(!SAFE.has(a))for(let c=0;c<4;c++)if(c!==col)r.pieces[c].forEach((q,j)=>{if(q>=0&&q<=50&&(START[c]+q)%52===a){r.pieces[c][j]=-1;cap=true}})}
-  ev(r,cap?'capture':'move',{color:col});if(cap)bonus=true;
-  if(np===56){bonus=true;ev(r,'home',{color:col});if(pcs.every(q=>q===56)){r.winners.push(col);bonus=false;ev(r,'win',{color:col,place:r.winners.length})}}
-  nextTurn(r,bonus);
+  const pcs=r.pieces[col],d=r.dice,old=pcs[i],np=old<0?0:old+d,steps=old<0?1:d;
+  let bonus=d===6;pcs[i]=np;r.movable=[];r.busy=true;push(r);
+  setTimeout(()=>{
+    r.busy=false;let cap=false;
+    if(np<=50){const a=(START[col]+np)%52;if(!SAFE.has(a))for(let c=0;c<4;c++)if(c!==col)r.pieces[c].forEach((q,j)=>{if(q>=0&&q<=50&&(START[c]+q)%52===a){r.pieces[c][j]=-1;cap=true}})}
+    if(cap){bonus=true;ev(r,'capture',{color:col})}
+    if(np===56){bonus=true;ev(r,'home',{color:col});if(pcs.every(q=>q===56)){r.winners.push(col);bonus=false;ev(r,'win',{color:col,place:r.winners.length})}}
+    nextTurn(r,bonus);
+  },steps*STEP+300);
 }
 const later=(r,ms,fn)=>{r.busy=true;setTimeout(()=>{r.busy=false;fn()},ms)};
 wss.on('connection',ws=>{
@@ -54,12 +60,12 @@ wss.on('connection',ws=>{
     }
     const p=ws.p,r=ws.r;if(!p||!r)return;
     switch(m.t){
-      case 'chat':{const text=String(m.text||'').trim().slice(0,200);if(text)bcast(r,{t:'chat',color:p.color,name:p.name,text});break}
+      case 'say':{const i=m.i|0;if(i>=0&&i<8)bcast(r,{t:'say',color:p.color,i});break}
       case 'emote':bcast(r,{t:'emote',color:p.color,e:String(m.e||'').slice(0,4)});break;
       case 'voice':p.voice=!!m.on;push(r);break;
       case 'rtc':{const to=r.players.find(x=>x.pid===m.to);if(to)send(to.ws,{t:'rtc',from:p.pid,data:m.data});break}
-      case 'start':if(r.players[0]===p&&!r.started&&r.players.length>=2){r.started=true;r.over=false;r.winners=[];r.pieces=fresh();r.turn=Math.min(...r.players.map(x=>x.color));r.rolled=false;r.dice=0;r.movable=[];ev(r,'start');push(r)}break;
-      case 'restart':if(r.players[0]===p&&r.over){r.started=false;r.over=false;r.winners=[];r.pieces=fresh();r.dice=0;r.rolled=false;r.movable=[];push(r)}break;
+      case 'start':if(r.players[0]===p&&!r.started&&r.players.length>=2){r.started=true;r.over=false;r.alone=null;r.winners=[];r.pieces=fresh();r.turn=Math.min(...r.players.map(x=>x.color));r.rolled=false;r.dice=0;r.movable=[];ev(r,'start');push(r)}break;
+      case 'restart':if(r.players[0]===p&&r.over){r.started=false;r.over=false;r.alone=null;r.winners=[];r.pieces=fresh();r.dice=0;r.rolled=false;r.movable=[];push(r)}break;
       case 'roll':{
         if(!r.started||r.over||r.rolled||r.busy||r.turn!==p.color)return;
         r.dice=1+Math.floor(Math.random()*6);r.rolled=true;r.movable=movable(r,p.color,r.dice);
@@ -77,7 +83,10 @@ wss.on('connection',ws=>{
     p.online=false;p.voice=false;
     ev(r,'leave',{name:p.name,color:p.color});
     if(!r.started){r.players=r.players.filter(x=>x!==p);push(r)}
-    else if(r.turn===p.color&&!r.over&&!r.busy)nextTurn(r);else push(r);
+    else{
+      if(r.turn===p.color&&!r.over&&!r.busy)nextTurn(r);else push(r);
+      setTimeout(()=>{const on=r.players.filter(x=>x.online);if(r.started&&!r.over&&on.length===1){const w=on[0];r.alone=w.pid;r.winners=[...r.winners.filter(c=>c!==w.color),w.color];r.over=true;ev(r,'alone');push(r)}},15000);
+    }
     if(!r.players.some(x=>x.online))setTimeout(()=>{if(!r.players.some(x=>x.online))rooms.delete(r.id)},600000);
   });
 });
