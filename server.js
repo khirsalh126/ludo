@@ -51,7 +51,7 @@ wss.on('connection',ws=>{
       if(m.mode==='create'&&R&&R.players.length&&!R.players.some(x=>x.cid===c0))return send(ws,{t:'err',msg:'رقم الغرفة ده مستخدم، اختار رقم تاني'});
       const r=getRoom(id),name=String(m.name||'لاعب').slice(0,14),cid=String(m.cid||'').slice(0,40);
       let p=r.players.find(x=>x.cid===cid),re=!!p;
-      if(p){if(p.ws&&p.ws!==ws)try{p.ws.close()}catch{}p.ws=ws;p.online=true;p.name=name}
+      if(p){if(p.ws&&p.ws!==ws)try{p.ws.close()}catch{}p.ws=ws;p.online=true;p.bye=false;p.name=name}
       else{
         if(r.started)return send(ws,{t:'err',msg:'اللعبة بدأت بالفعل في هذه الغرفة'});
         if(r.players.length>=4)return send(ws,{t:'err',msg:'الغرفة ممتلئة (٤ لاعبين)'});
@@ -66,6 +66,7 @@ wss.on('connection',ws=>{
     }
     const p=ws.p,r=ws.r;if(!p||!r)return;
     switch(m.t){
+      case 'leave':p.bye=true;try{ws.close()}catch{}break;
       case 'say':{const i=m.i|0;if(i>=0&&i<8)bcast(r,{t:'say',color:p.color,i});break}
       case 'emote':bcast(r,{t:'emote',color:p.color,e:String(m.e||'').slice(0,4)});break;
       case 'voice':p.voice=!!m.on;push(r);break;
@@ -87,11 +88,11 @@ wss.on('connection',ws=>{
   ws.on('close',()=>{
     const p=ws.p,r=ws.r;if(!p||p.ws!==ws)return;
     p.online=false;p.voice=false;
-    ev(r,'leave',{name:p.name,color:p.color});
-    if(!r.started){r.players=r.players.filter(x=>x!==p);push(r)}
+    ev(r,'leave',{name:p.name,color:p.color,bye:!!p.bye});push(r);
+    if(!r.started)setTimeout(()=>{if(!p.online&&r.players.includes(p)){r.players=r.players.filter(x=>x!==p);push(r)}},p.bye?0:8000);
     else{
-      if(r.turn===p.color&&!r.over&&!r.busy)nextTurn(r);else push(r);
-      setTimeout(()=>{const on=r.players.filter(x=>x.online);if(r.started&&!r.over&&on.length===1){const w=on[0];r.alone=w.pid;r.winners=[...r.winners.filter(c=>c!==w.color),w.color];r.over=true;ev(r,'alone');push(r)}},15000);
+      setTimeout(()=>{if(!p.online&&r.started&&!r.over&&r.turn===p.color&&!r.busy)nextTurn(r)},p.bye?0:6000);
+      setTimeout(()=>{const on=r.players.filter(x=>x.online);if(r.started&&!r.over&&on.length===1){const w=on[0];r.alone=w.pid;r.winners=[...r.winners.filter(c=>c!==w.color),w.color];r.over=true;ev(r,'alone');push(r)}},p.bye?1500:15000);
     }
     if(!r.players.some(x=>x.online))setTimeout(()=>{if(!r.players.some(x=>x.online))rooms.delete(r.id)},600000);
   });

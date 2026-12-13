@@ -47,13 +47,13 @@ header b{font-size:20px}.room{flex:1;display:flex;gap:6px;justify-content:center
 .tag.r{flex-direction:row-reverse;text-align:left}.tag.turn{border-color:var(--c);box-shadow:0 0 26px -2px var(--c),0 10px 34px #0007,inset 0 1px 0 #fff4}
 .tag.off{opacity:.45}.inf{display:grid;gap:1px;min-width:70px}.inf b{font-size:14px;white-space:nowrap}.inf small{font-size:11px;opacity:.75}
 .av{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-inline-end:5px;box-shadow:0 0 8px var(--c)}
-.dw{position:relative;perspective:420px;width:50px;height:50px;cursor:default;flex:none;margin:6px 12px}.tag.go .dw{cursor:pointer;animation:glow 1.3s ease-in-out infinite}@keyframes glow{50%{filter:drop-shadow(0 0 13px var(--c))}}.sdw{position:absolute;left:12%;right:12%;bottom:-6px;height:9px;border-radius:50%;background:#000;opacity:.5;filter:blur(3px)}
+.dw{position:relative;perspective:420px;width:54px;height:54px;cursor:default;flex:none;margin:6px 12px}.tag.go .dw{cursor:pointer;animation:glow 1.3s ease-in-out infinite}@keyframes glow{50%{filter:drop-shadow(0 0 13px var(--c))}}.sdw{position:absolute;left:12%;right:12%;bottom:-6px;height:9px;border-radius:50%;background:#000;opacity:.5;filter:blur(3px)}
 @keyframes jump{50%{transform:translateY(-8px)}}
-.dc{width:100%;height:100%;transform:rotateX(-24deg) rotateY(-30deg);transform-style:preserve-3d}
+.dc{width:100%;height:100%;transform:rotateX(-14deg) rotateY(-18deg);transform-style:preserve-3d}
 .cube{position:relative;width:100%;height:100%;transform-style:preserve-3d}
-.f{position:absolute;inset:0;border-radius:11px;background:linear-gradient(145deg,#fff,#cfd6ee);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8px;box-shadow:inset 0 0 8px #0003}
-.f i{border-radius:50%;margin:1px}.f i.on{background:radial-gradient(circle at 35% 30%,#555,#05070f)}
-.f1{transform:translateZ(25px)}.f6{transform:rotateY(180deg) translateZ(25px)}.f2{transform:rotateY(90deg) translateZ(25px)}.f5{transform:rotateY(-90deg) translateZ(25px)}.f3{transform:rotateX(90deg) translateZ(25px)}.f4{transform:rotateX(-90deg) translateZ(25px)}
+.f{position:absolute;inset:0;border-radius:9px;background:linear-gradient(145deg,#fff,#e9edf9 55%,#c6cee8);border:1.5px solid #9aa5cc;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;box-shadow:inset 0 -4px 8px #0002,inset 0 3px 4px #fff}.f2,.f5{background:linear-gradient(145deg,#f0f2fb,#b9c2e0)}.f4{background:linear-gradient(145deg,#dde2f4,#a6b0d3)}.f3{background:linear-gradient(145deg,#fff,#f1f4fc)}
+.f i{border-radius:50%}.f i.on{background:radial-gradient(circle at 35% 30%,#555,#05070f)}
+.f1{transform:translateZ(27px)}.f6{transform:rotateY(180deg) translateZ(27px)}.f2{transform:rotateY(90deg) translateZ(27px)}.f5{transform:rotateY(-90deg) translateZ(27px)}.f3{transform:rotateX(90deg) translateZ(27px)}.f4{transform:rotateX(-90deg) translateZ(27px)}
 .bub{position:absolute;top:-48px;pointer-events:none;z-index:30;white-space:nowrap}.tag:not(.r) .bub{left:0}.tag.r .bub{right:0}
 .bub.em{font-size:40px;animation:pop 2.2s forwards}.bub.tx{background:#fff;color:#12163a;font-weight:800;padding:7px 13px;border-radius:14px;font-size:14px;animation:pop 3.2s forwards;box-shadow:0 6px 18px #0008}
 @keyframes pop{0%{transform:scale(0);opacity:0}10%{transform:scale(1.25);opacity:1}20%{transform:scale(1)}80%{opacity:1}100%{transform:translateY(-22px);opacity:0}}
@@ -72,16 +72,16 @@ header b{font-size:20px}.room{flex:1;display:flex;gap:6px;justify-content:center
 @keyframes tin{from{transform:translateY(-14px);opacity:0}}@keyframes tout{to{opacity:0}}
 #over{position:fixed;inset:0;background:#050810cc;backdrop-filter:blur(6px);display:grid;place-items:center;z-index:70;padding:16px}
 #over .card{padding:26px;border-radius:26px;text-align:center;display:grid;gap:10px;min-width:280px;font-size:19px}
-@media(max-width:420px){.dw{width:42px;height:42px}.f1{transform:translateZ(21px)}.f6{transform:rotateY(180deg) translateZ(21px)}.f2{transform:rotateY(90deg) translateZ(21px)}.f5{transform:rotateY(-90deg) translateZ(21px)}.f3{transform:rotateX(90deg) translateZ(21px)}.f4{transform:rotateX(-90deg) translateZ(21px)}.f{padding:6px}.tag{padding:6px 9px;gap:7px}.inf{min-width:54px}.bw{padding:76px 0}}
+@media(max-width:420px){.dw{width:44px;height:44px}.f1{transform:translateZ(22px)}.f6{transform:rotateY(180deg) translateZ(22px)}.f2{transform:rotateY(90deg) translateZ(22px)}.f5{transform:rotateY(-90deg) translateZ(22px)}.f3{transform:rotateX(90deg) translateZ(22px)}.f4{transform:rotateX(-90deg) translateZ(22px)}.f{padding:6px}.tag{padding:6px 9px;gap:7px}.inf{min-width:54px}.bw{padding:76px 0}}
 </style></head><body>
-<div id="lobby" class="wrap"><div class="glass hero"><h1>🎲 لودو</h1><p id="lp">العب لودو أونلاين مع أصحابك</p>
+<div id="lobby" class="wrap"><div class="glass hero"><h1>🎲 لودو</h1><button id="rj" class="btn" hidden></button><p id="lp">العب لودو أونلاين مع أصحابك</p>
 <input id="nm" maxlength="14" placeholder="اسمك">
 <div class="seg"><button id="tc" class="on">✨ إنشاء غرفة</button><button id="tj">🚪 انضمام</button></div>
 <div id="panC"><input id="rid1" maxlength="8" dir="ltr" placeholder="رقم الغرفة (اختياري) — فاضي = تلقائي"><button id="bc" class="btn">✨ إنشاء الغرفة</button></div>
 <div id="panJ" hidden><input id="rid2" maxlength="8" dir="ltr" placeholder="اكتب رقم الغرفة"><button id="bj" class="btn">🚀 انضمام</button></div>
 <div id="le"></div></div></div>
 <div id="game" class="wrap" hidden>
-<header><b>🎲</b><div class="room"><span id="rc" class="glass"></span><button id="cp" class="ib">🔗 نسخ</button></div><button id="ins" class="ib">📲 تثبيت</button></header>
+<header><button id="ex" class="ib">🚪 خروج</button><div class="room"><span id="rc" class="glass"></span><button id="cp" class="ib">🔗 نسخ</button></div><button id="ins" class="ib">📲 تثبيت</button></header>
 <div class="bw"><div id="board"></div></div>
 <div class="glass bar"><div id="pe" class="pop glass" hidden></div><div id="pp" class="pop glass" hidden></div>
 <div id="msg"></div><button id="act" class="btn" hidden></button>
@@ -132,7 +132,7 @@ function setDice(c,n,spin){
   a[0]=Math.round(a[0]/360)*360+(spin?360*(1+(Math.random()*2|0))*sg():0)+rx;a[1]=Math.round(a[1]/360)*360+(spin?360*(1+(Math.random()*2|0))*sg():0)+ry;
   cube.style.transform=`rotateX(${a[0]}deg) rotateY(${a[1]}deg)`;
   if(!spin)return;
-  const D=1000,base='rotateX(-24deg) rotateY(-30deg)',y=(v,s)=>`translateY(${v}px) scale(${s}) ${base}`;
+  const D=1000,base='rotateX(-14deg) rotateY(-18deg)',y=(v,s)=>`translateY(${v}px) scale(${s}) ${base}`;
   cube.animate([{transform:f},{transform:`rotateX(${a[0]}deg) rotateY(${a[1]}deg) rotateZ(${360*sg()}deg)`}],{duration:D,easing:'cubic-bezier(.2,.7,.25,1)'});
   t.querySelector('.dc').animate([{transform:y(0,1),easing:'ease-out'},{transform:y(-50,1.3),offset:.3,easing:'ease-in'},{transform:y(0,1),offset:.58,easing:'ease-out'},{transform:y(-16,1.08),offset:.76,easing:'ease-in'},{transform:y(0,1)}],{duration:D});
   t.querySelector('.sdw').animate([{transform:'scale(1)',opacity:.5},{transform:'scale(.55)',opacity:.18,offset:.3},{transform:'scale(1)',opacity:.5,offset:.58},{transform:'scale(.8)',opacity:.3,offset:.76},{transform:'scale(1)',opacity:.5}],{duration:D});
@@ -177,6 +177,7 @@ $('#bem').onclick=e=>{e.stopPropagation();$('#pp').hidden=true;$('#pe').hidden=!
 $('#bph').onclick=e=>{e.stopPropagation();$('#pe').hidden=true;$('#pp').hidden=!$('#pp').hidden};
 document.addEventListener('click',()=>{$('#pe').hidden=$('#pp').hidden=true;Object.values(pcs).forEach(x=>x.au.paused&&x.au.play().catch(()=>{}))});
 function bubble(c,cls,txt){const t=T[c];if(!t)return;const b=document.createElement('div');b.className='bub '+cls;b.textContent=txt;t.appendChild(b);setTimeout(()=>b.remove(),3300);SFX.chat()}
+$('#ex').onclick=()=>{if(!confirm('تخرج من الغرفة؟'))return;localStorage.removeItem('ludo_s');send({t:'leave'});if(ws)ws.onclose=null;Object.keys(pcs).forEach(closePc);if(mic)mic.stop();setTimeout(()=>location.href='/',200)};
 $('#cp').onclick=async()=>{const u=location.origin+'/r/'+room;try{await navigator.clipboard.writeText(u);toast('تم نسخ رابط الغرفة ✅')}catch{prompt('انسخ الرابط:',u)}};
 // PWA
 let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
@@ -192,7 +193,7 @@ function connect(){
   ws.onclose=()=>{Object.keys(pcs).forEach(closePc);toast('⚠️ انقطع الاتصال… جاري إعادة المحاولة');setTimeout(connect,2000)};
   ws.onmessage=e=>{const m=JSON.parse(e.data);
     if(m.t==='me'){me=m;ICE=m.ice||ICE;mode='rejoin';setView(me.color);send({t:'voice',on:true})}
-    else if(m.t==='err'){ws.onclose=null;ws.close();$('#game').hidden=true;$('#lobby').hidden=false;$('#le').textContent='🚫 '+m.msg;history.replaceState(null,'','/');mode='create'}
+    else if(m.t==='err'){ws.onclose=null;ws.close();$('#game').hidden=true;$('#lobby').hidden=false;localStorage.removeItem('ludo_s');$('#le').textContent='🚫 '+m.msg;history.replaceState(null,'','/');mode='create'}
     else if(m.t==='state'){S=m;render()}
     else if(m.t==='say')bubble(m.color,'tx',PH[m.i]||'');
     else if(m.t==='emote')bubble(m.color,'em',m.e);
@@ -203,7 +204,7 @@ function connect(){
 function onEv(m){
   const nm=(S&&S.players.find(p=>p.color===m.color)||{}).name||'';
   if(m.k==='join'){if(m.color!==me.color){toast(`👋 ${m.name} ${m.re?'رجع':'دخل'} الغرفة`);SFX.join()}}
-  else if(m.k==='leave'){toast(`🚪 ${m.name} خرج من الغرفة`);SFX.leave()}
+  else if(m.k==='leave'){toast(m.bye?`🚪 ${m.name} خرج من الغرفة`:`🔌 ${m.name} انقطع اتصاله`);SFX.leave()}
   else if(m.k==='roll'){lastDice[m.color]=m.dice;setDice(m.color,m.dice,true);SFX.roll()}
   else if(m.k==='capture'){SFX.capture();toast(`💥 ${nm} أكل قطعة!`)}
   else if(m.k==='home'){SFX.home();toast(`🏠 ${nm} وصّل قطعة للبيت`)}
@@ -244,7 +245,7 @@ $('#tc').onclick=()=>tab(0);$('#tj').onclick=()=>tab(1);
 function enter(id,md){const n=$('#nm').value.trim();
   if(!n){$('#le').textContent='اكتب اسمك الأول';return $('#nm').focus()}
   if(id.length<3){$('#le').textContent='رقم الغرفة ٣ حروف/أرقام إنجليزي على الأقل';return}
-  localStorage.name=n;room=id;mode=md;$('#le').textContent='';history.pushState(null,'','/r/'+id);
+  localStorage.name=n;localStorage.ludo_s=JSON.stringify({room:id});room=id;mode=md;$('#le').textContent='';history.pushState(null,'','/r/'+id);
   $('#lobby').hidden=true;$('#game').hidden=false;$('#rc').textContent=id;connect();
   if(!isSecureContext)setTimeout(()=>toast('⚠️ الرابط مش https — المايك مش هيشتغل'),1500)}
 $('#bc').onclick=()=>enter(cl($('#rid1').value)||rnd(),'create');
@@ -252,4 +253,7 @@ $('#bj').onclick=()=>enter(cl($('#rid2').value),'join');
 $('#nm').onkeydown=e=>e.key==='Enter'&&($('#panJ').hidden?$('#bc'):$('#bj')).click();
 $('#rid1').onkeydown=e=>e.key==='Enter'&&$('#bc').click();$('#rid2').onkeydown=e=>e.key==='Enter'&&$('#bj').click();
 if(rm){tab(1);$('#rid2').value=rm[1].toUpperCase();$('#lp').textContent='تمت دعوتك للغرفة '+rm[1].toUpperCase()}
+const sv=(()=>{try{return JSON.parse(localStorage.ludo_s||'null')}catch{return null}})();
+if(rm&&sv&&sv.room===rm[1].toUpperCase()&&localStorage.name)enter(rm[1].toUpperCase(),'rejoin');
+else if(!rm&&sv&&sv.room&&localStorage.name){$('#rj').hidden=false;$('#rj').textContent='↩️ رجوع للغرفة '+sv.room;$('#rj').onclick=()=>enter(sv.room,'rejoin')}
 </script></body></html>
