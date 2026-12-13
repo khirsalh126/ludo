@@ -55,3 +55,54 @@
 .bw{padding:68px 0!important}.inf b{font-size:12px}}
 /* mic button hint while still muted */
 #bmic.off{animation:micp 2s ease-in-out infinite}@keyframes micp{50%{box-shadow:0 0 0 3px rgba(255,77,109,.35)}}
+
+/* ── Dark realistic theme (v2) ── */
+body{background:#04060d}
+body::before,body::after{opacity:.16}
+.glass{background:linear-gradient(160deg,rgba(24,29,52,.82),rgba(9,12,24,.9))!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:0 12px 34px #000a,inset 0 1px 0 rgba(255,255,255,.1)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+header.glass{border-radius:18px}
+#rc{background:#05070f}
+input{background:#070a15!important}
+.btn{box-shadow:0 8px 22px #0008,inset 0 1px 0 #fff4}
+.ib{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.1)!important}
+.rb.on{background:linear-gradient(135deg,#0f9b4d,#0891b2)!important}
+
+/* board */
+#board{background:linear-gradient(150deg,#121832,#080b17)!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:24px!important;box-shadow:0 30px 60px #000,0 0 0 6px rgba(255,255,255,.035),inset 0 1px 0 rgba(255,255,255,.1)!important}
+.c::before{background:var(--bg,linear-gradient(160deg,#1c2342,#121830))!important;border-radius:22%!important;box-shadow:0 .45vmin 0 rgba(0,0,0,.55),inset 0 1px 1px rgba(255,255,255,.14),inset 0 -2px 3px rgba(0,0,0,.3)!important}
+.c[style*="--bg"]::before{background:linear-gradient(160deg,color-mix(in srgb,var(--bg) 100%,#fff 12%),var(--bg))!important}
+.c span{color:#fff}
+.c:not(.s) span{font-size:0}
+.c:not(.s) span::after{content:'❄';font-size:min(2.9vmin,17px);color:#8f9cc8;text-shadow:0 0 6px #7f8fe055}
+.base{border-radius:24px!important;box-shadow:inset 0 2px 0 #fff6,inset 0 -8px 14px #0005,0 6px 16px #0008!important}
+.base i{background:linear-gradient(160deg,#0d1226,#070a15)!important;box-shadow:inset 0 6px 16px #000d!important;border-radius:22%!important}
+.spot{background:rgba(0,0,0,.4)!important;box-shadow:inset 0 2px 5px #000b!important;border:2px solid var(--sc,#ffffff30)}
+.spot:nth-child(n+2):nth-child(-n+5){--sc:#ff4d6d}.spot:nth-child(n+7):nth-child(-n+10){--sc:#2ee59d}
+.spot:nth-child(n+12):nth-child(-n+15){--sc:#ffc933}.spot:nth-child(n+17):nth-child(-n+20){--sc:#4d9bff}
+#ctr{border-radius:4px!important}
+#ctr::before{content:'❄';position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#2a3157,#05070f);color:#fff;display:grid;place-items:center;font-size:min(4.4vmin,26px);box-shadow:0 0 0 2px #ffffff22,0 4px 10px #000a;z-index:2}
+
+/* glossy disc tokens */
+.pc{aspect-ratio:1!important;transform:translate(-50%,-56%)!important}
+.pc .bd{display:none}
+.pc .hd{left:0!important;right:0!important;top:0!important;bottom:0!important;aspect-ratio:auto!important;border-radius:50%!important;
+  background:radial-gradient(circle at 34% 28%,#fff9 0,transparent 32%),radial-gradient(circle at 50% 55%,var(--c) 40%,var(--d) 100%)!important;
+  box-shadow:0 .55vmin 0 var(--d),0 1.1vmin 1.4vmin #000b,inset 0 0 0 .35vmin rgba(255,255,255,.35)!important}
+.pc .hd::after{content:'';position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dfe6ff 70%);box-shadow:inset 0 -1px 2px #0005}
+.pc .sh{left:8%!important;right:8%!important;bottom:-12%!important;height:22%!important;background:#000b!important;filter:blur(2px)}
+@keyframes hop{50%{transform:translate(-50%,-110%)}}
+
+/* player cards */
+.tag{background:linear-gradient(160deg,rgba(24,29,52,.9),rgba(8,11,22,.94))!important;border-radius:20px!important}
+.tag.turn{border-color:var(--c)!important;box-shadow:0 0 0 1px var(--c),0 0 26px -4px var(--c),0 10px 30px #000a!important}
+.inf b{font-size:13px}.inf small{opacity:.8}
+.bar{border-radius:20px}
+#msg{font-size:15px}
+#act{background:#eef3ff!important;color:#0a0e1f!important;border-radius:999px!important;box-shadow:0 8px 24px #0008!important}
+
+/* ivory 3D dice */
+.f{border-radius:15%!important;background:linear-gradient(145deg,#fffdf6 0%,#efe9d8 55%,#cfc7b0 100%)!important;border:0!important;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7),inset 0 -7px 10px rgba(80,66,30,.28),inset 0 6px 8px #fff!important}
+.f2,.f5{background:linear-gradient(145deg,#ece6d4,#bdb59c)!important}.f4{background:linear-gradient(145deg,#ddd6c0,#a99f84)!important}.f3{background:linear-gradient(145deg,#fffdf6,#ece6d4)!important}
+.f i.on{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 75%,#fff),var(--c) 45%,color-mix(in srgb,var(--c) 45%,#000) 100%)!important;box-shadow:inset 0 2px 3px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.9)!important}
+.tag.go .dw{animation:glow 1.3s ease-in-out infinite}

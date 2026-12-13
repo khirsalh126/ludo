@@ -58,3 +58,30 @@ onEnter('#nm',()=>($('#panJ').hidden?$('#bc'):$('#bj')).click());
 onEnter('#rid1',()=>$('#bc').click());
 onEnter('#rid2',()=>$('#bj').click());
 })();
+
+/* realistic dice throw: tumbles onto the player's home on the board, rests, then returns */
+window.setDice=function(c,n,spin){
+  const a=DA[c]||(DA[c]=[0,0]),[rx,ry]=ROT[n],t=T[c];
+  const cube=t.querySelector('.cube'),dc=t.querySelector('.dc'),sh=t.querySelector('.sdw'),dw=t.querySelector('.dw');
+  const r=Math.random,sg=()=>r()<.5?-1:1,fx=a[0],fy=a[1];
+  a[0]=Math.round(a[0]/360)*360+rx;a[1]=Math.round(a[1]/360)*360+ry;
+  cube.style.transform=`rotateX(${a[0]}deg) rotateY(${a[1]}deg)`;
+  if(!spin||!cube.animate)return;
+  const D=1900,sx=360*(2+(r()*2|0))*sg(),sy=360*(2+(r()*2|0))*sg(),sz=360*(1+(r()*2|0))*sg();
+  cube.animate([
+    {transform:`rotateX(${fx}deg) rotateY(${fy}deg) rotateZ(0deg)`},
+    {transform:`rotateX(${a[0]+sx}deg) rotateY(${a[1]+sy}deg) rotateZ(${sz}deg)`}
+  ],{duration:D*.62,easing:'cubic-bezier(.2,.6,.25,1)'});
+  const bR=$('#board').getBoundingClientRect(),w=dw.getBoundingClientRect();
+  const cx=w.left+w.width/2,cy=w.top+w.height/2,bx=bR.left+bR.width/2,by=bR.top+bR.height/2;
+  const tx=bx+(cx<bx?-1:1)*bR.width*.25-cx,ty=by+(cy<by?-1:1)*bR.height*.25-cy;
+  const base='rotateX(-12deg) rotateY(-16deg)',S=1.9;
+  const k=(x,y,s,q=1,o)=>({transform:`translate(${x}px,${y}px) scale(${s},${s*q}) ${base}`,...(o!=null?{offset:o}:{})});
+  dc.animate([
+    k(0,0,1,1,0),k(tx*.4,ty*.4-80,1.5,1,.18),k(tx,ty,S*1.08,.9,.4),k(tx,ty-36,S,1,.5),
+    k(tx,ty,S*1.04,.95,.6),k(tx,ty-12,S,1,.67),k(tx,ty,S,1,.73),k(tx,ty,S,1,.88),k(0,0,1,1,1)
+  ],{duration:D,easing:'ease-in-out'});
+  sh.animate([{opacity:.5},{opacity:.12,offset:.2},{opacity:.5,offset:.4},{opacity:.12,offset:.5},{opacity:.5,offset:.6},{opacity:.5}],{duration:D});
+  t.style.zIndex=50;dw.style.pointerEvents='none';
+  setTimeout(()=>{t.style.zIndex='';dw.style.pointerEvents=''},D+80);
+};
