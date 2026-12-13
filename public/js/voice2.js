@@ -37,3 +37,16 @@ window.render=function(){
   }
 };
 })();
+
+/* install button: moved from the room header to the lobby */
+(()=>{
+const old=$('#ins');if(old)old.hidden=true;
+if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){
+  const st=document.createElement('style');
+  st.textContent='#ins2{background:rgba(255,255,255,.1);border:1px solid var(--bd);box-shadow:none;font-size:14px;padding:11px 14px}';
+  document.head.appendChild(st);
+  const b=document.createElement('button');b.id='ins2';b.className='btn';b.textContent='📲 تثبيت التطبيق على الموبايل';
+  b.onclick=()=>old&&old.onclick&&old.onclick();
+  const hero=document.querySelector('.hero');if(hero)hero.appendChild(b);
+}
+})();
